@@ -11,6 +11,12 @@ class ForSaApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
+      builder: (context, child) {
+        return Directionality(
+          textDirection: TextDirection.rtl,
+          child: child!,
+        );
+      },
       theme: ThemeData(
         fontFamily: 'Arial',
         scaffoldBackgroundColor: const Color(0xFFF8FBFA),
@@ -47,13 +53,13 @@ class HomePage extends StatelessWidget {
               'ForSa',
               style: TextStyle(
                 color: Color(0xFF164F50),
-                fontSize: 23,
+                fontSize: 16,
                 fontWeight: FontWeight.w600,
               ),
             ),
           ],
         ),
-        actions: [
+        actions: const [
           Icon(
             Icons.menu_rounded,
             color: Color(0xFF145F5D),
@@ -62,13 +68,11 @@ class HomePage extends StatelessWidget {
           SizedBox(width: 20),
         ],
       ),
-
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Column(
             children: [
-
               const SizedBox(height: 20),
 
               Container(
@@ -85,15 +89,12 @@ class HomePage extends StatelessWidget {
                 ),
                 child: Column(
                   children: [
-
                     const Icon(
                       Icons.work_history_rounded,
                       size: 85,
                       color: Color(0xFF138A78),
                     ),
-
                     const SizedBox(height: 20),
-
                     const Text(
                       'فرصتك تبدأ هنا',
                       textAlign: TextAlign.center,
@@ -103,23 +104,17 @@ class HomePage extends StatelessWidget {
                         color: Color(0xFF075E57),
                       ),
                     ),
-
                     const SizedBox(height: 15),
-
                     const Text(
-                      'اكتشف الوظائف المناسبة لمهاراتك، '
-                          'وتعرف على المهارات التي تحتاج إلى تطويرها.',
+                      'اكتشف الوظائف المناسبة لمهاراتك، وتعرف على المهارات التي تحتاج إلى تطويرها.',
                       textAlign: TextAlign.center,
-                      textDirection: TextDirection.rtl,
                       style: TextStyle(
                         fontSize: 17,
                         height: 1.6,
                         color: Color(0xFF527078),
                       ),
                     ),
-
                     const SizedBox(height: 25),
-
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 18,
@@ -131,6 +126,7 @@ class HomePage extends StatelessWidget {
                       ),
                       child: const Text(
                         'Better Skills • Bigger Opportunities',
+                        textDirection: TextDirection.ltr,
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
@@ -158,43 +154,120 @@ class HomePage extends StatelessWidget {
 
               const SizedBox(height: 15),
 
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  if (constraints.maxWidth < 600) {
+                    return const Column(
+                      children: [
+                        FeatureCard(
+                          icon: Icons.work_outline_rounded,
+                          title: 'Job Matching',
+                          description: 'مطابقة مهاراتك مع الوظائف',
+                        ),
+                        SizedBox(height: 15),
+                        FeatureCard(
+                          icon: Icons.search_rounded,
+                          title: 'Skill Gap Analysis',
+                          description: 'اكتشف مهاراتك الناقصة',
+                        ),
+                        SizedBox(height: 15),
+                        FeatureCard(
+                          icon: Icons.trending_up_rounded,
+                          title: 'Career Recommendations',
+                          description: 'توصيات لمسارك المهني',
+                        ),
+                      ],
+                    );
+                  }
+                  else {
+                    return const IntrinsicHeight(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(
+                            child: FeatureCard(
+                              icon: Icons.work_outline_rounded,
+                              title: 'Job Matching',
+                              description: 'مطابقة مهاراتك مع الوظائف',
+                            ),
+                          ),
+                          SizedBox(width: 10),
+                          Expanded(
+                            child: FeatureCard(
+                              icon: Icons.search_rounded,
+                              title: 'Skill Gap Analysis',
+                              description: 'اكتشف مهاراتك الناقصة',
+                            ),
+                          ),
+                          SizedBox(width: 10),
+                          Expanded(
+                            child: FeatureCard(
+                              icon: Icons.trending_up_rounded,
+                              title: 'Career Recommendations',
+                              description: 'توصيات لمسارك المهني',
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }
+                },
+              ),
 
-              IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+              const SizedBox(height: 15),
+
+              const Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  TrustItem(
+                    icon: Icons.person_outline_rounded,
+                    text: 'مستقبلك أهم',
+                  ),
+                  TrustItem(
+                    icon: Icons.star_border_rounded,
+                    text: 'فرص مميزة',
+                  ),
+                  TrustItem(
+                    icon: Icons.security_rounded,
+                    text: 'موثوق وآمن',
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 15),
+
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF087F6B),
+                  borderRadius: BorderRadius.circular(25),
+                ),
+                child: const Column(
                   children: [
-                    Expanded(
-                      child: FeatureCard(
-                        icon: Icons.work_outline_rounded,
-                        title: 'Job\nMatching',
-                        description: 'مطابقة مهاراتك مع الوظائف',
+                    Text(
+                      'جاهز تبدأ رحلتك المهنية؟',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
-
-                    const SizedBox(width: 10),
-
-                    Expanded(
-                      child: FeatureCard(
-                        icon: Icons.search_rounded,
-                        title: 'Skill Gap\nAnalysis',
-                        description: 'اكتشف مهاراتك الناقصة',
-                      ),
-                    ),
-
-                    const SizedBox(width: 10),
-
-                    Expanded(
-                      child: FeatureCard(
-                        icon: Icons.trending_up_rounded,
-                        title: 'Career\nRecommendations',
-                        description: 'توصيات لمسارك المهني',
+                    SizedBox(height: 8),
+                    Text(
+                      'خلّ فرصة تساعدك توصل للفرصة المناسبة.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: Colors.white70,
+                        fontSize: 15,
                       ),
                     ),
                   ],
                 ),
               ),
 
-              const SizedBox(height: 30),
+              const SizedBox(height: 15),
 
               SizedBox(
                 width: double.infinity,
@@ -222,67 +295,9 @@ class HomePage extends StatelessWidget {
                         ),
                       ),
                       SizedBox(width: 12),
-                      Icon(Icons.arrow_forward_rounded),
+                      Icon(Icons.arrow_back_rounded),
                     ],
                   ),
-                ),
-              ),
-
-              const SizedBox(height: 30),
-
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-
-                  TrustItem(
-                    icon: Icons.person_outline_rounded,
-                    text: 'مستقبلك أهم',
-                  ),
-
-                  TrustItem(
-                    icon: Icons.star_border_rounded,
-                    text: 'فرص مميزة',
-                  ),
-
-                  TrustItem(
-                    icon: Icons.security_rounded,
-                    text: 'موثوق وآمن',
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 35),
-
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF087F6B),
-                  borderRadius: BorderRadius.circular(25),
-                ),
-                child: const Column(
-                  children: [
-                    Text(
-                      'جاهز تبدأ رحلتك المهنية؟',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-
-                    SizedBox(height: 8),
-
-                    Text(
-                      'خلّ فرصة تساعدك توصل للفرصة المناسبة.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Colors.white70,
-                        fontSize: 15,
-                      ),
-                    ),
-                  ],
                 ),
               ),
 
@@ -310,7 +325,8 @@ class FeatureCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(22),
@@ -327,8 +343,8 @@ class FeatureCard extends StatelessWidget {
         children: [
           Container(
             padding: const EdgeInsets.all(13),
-            decoration: BoxDecoration(
-              color: const Color(0xFFE3F5F0),
+            decoration: const BoxDecoration(
+              color: Color(0xFFE3F5F0),
               shape: BoxShape.circle,
             ),
             child: Icon(
@@ -337,26 +353,23 @@ class FeatureCard extends StatelessWidget {
               color: const Color(0xFF087F6B),
             ),
           ),
-
           const SizedBox(height: 12),
-
           Text(
             title,
             textAlign: TextAlign.center,
+            textDirection: TextDirection.ltr,
             style: const TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.bold,
               color: Color(0xFF164F50),
             ),
           ),
-
           const SizedBox(height: 8),
-
           Text(
             description,
             textAlign: TextAlign.center,
             style: const TextStyle(
-              fontSize: 11,
+              fontSize: 12,
               color: Color(0xFF647C82),
             ),
           ),
@@ -366,6 +379,7 @@ class FeatureCard extends StatelessWidget {
   }
 }
 
+// Trust Item
 class TrustItem extends StatelessWidget {
   final IconData icon;
   final String text;
