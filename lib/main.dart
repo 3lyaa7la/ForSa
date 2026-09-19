@@ -1,44 +1,56 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import 'screens/onboarding_page.dart';
+import 'screens/profile_page.dart';
 import 'screens/home_page.dart';
 import 'screens/target_job_page.dart';
 import 'screens/job_details_page.dart';
-import 'screens/profile_page.dart';
 
-void main() {
-  runApp(const ForSaApp());
+void main() async {
+  // تهيئة Flutter قبل استدعاء SharedPreferences
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // فحص حالة التسجيل محلياً
+  final prefs = await SharedPreferences.getInstance();
+  final bool isProfileCompleted = prefs.getBool('isProfileCompleted') ?? false;
+
+  runApp(ForSaApp(isProfileCompleted: isProfileCompleted));
 }
 
 class ForSaApp extends StatelessWidget {
-  const ForSaApp({super.key});
+  final bool isProfileCompleted;
+
+  const ForSaApp({super.key, required this.isProfileCompleted});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      title: 'ForSa - فرصة',
       debugShowCheckedModeBanner: false,
-
-      title: 'ForSa',
-
-      theme: ThemeData(
-        fontFamily: 'Arial',
-        scaffoldBackgroundColor: const Color(0xFFF8FBFA),
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF087F6B),
-        ),
-      ),
-
       builder: (context, child) {
         return Directionality(
           textDirection: TextDirection.rtl,
           child: child!,
         );
       },
+      theme: ThemeData(
+        scaffoldBackgroundColor: const Color(0xFFF7FAF9),
+        primaryColor: const Color(0xFF087F6B),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF087F6B),
+          primary: const Color(0xFF087F6B),
+        ),
+        useMaterial3: true,
+      ),
 
-      initialRoute: '/',
+      // التوجيه الذكي المباشر بدون شاشة وسيطة
+      initialRoute: isProfileCompleted ? '/home' : '/onboarding',
 
       routes: {
-        '/': (context) => const HomePage(),
+        '/onboarding': (context) => const OnboardingPage(),
         '/profile': (context) => const ProfilePage(),
+        '/home': (context) => const HomePage(),
         '/targetJob': (context) => const TargetJobPage(),
         '/jobDetails': (context) => const JobDetailsPage(),
       },

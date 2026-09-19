@@ -5,6 +5,9 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final userData = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
+    final String userName = userData?['name'] ?? 'زائر';
+
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.transparent,
@@ -24,237 +27,170 @@ class HomePage extends StatelessWidget {
               'ForSa',
               style: TextStyle(
                 color: Color(0xFF164F50),
-                fontSize: 16,
+                fontSize: 15,
                 fontWeight: FontWeight.w600,
               ),
             ),
           ],
         ),
-        actions: const [
-          Icon(
-            Icons.menu_rounded,
-            color: Color(0xFF145F5D),
-            size: 32,
-          ),
-          SizedBox(width: 20),
-        ],
       ),
-
       body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            children: [
-
-              const SizedBox(height: 20),
-
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [
-                      Color(0xFFE9F8F5),
-                      Color(0xFFF5FAFF),
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // 1. الترحيب
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: const Color(0xFFE9F8F5),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: const Color(0xFF087F6B).withOpacity(0.2)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.check_circle_rounded,
+                        color: Color(0xFF087F6B),
+                        size: 28,
+                      ),
+                      const SizedBox(width: 10),
+                      Text(
+                        'أهلاً بك، $userName',
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF164F50),
+                        ),
+                      ),
                     ],
                   ),
-                  borderRadius: BorderRadius.circular(30),
-                ),
-                child: Column(
-                  children: [
-
-                    const Icon(
-                      Icons.work_history_rounded,
-                      size: 85,
-                      color: Color(0xFF138A78),
-                    ),
-
-                    const SizedBox(height: 20),
-
-                    const Text(
-                      'فرصتك تبدأ هنا',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 34,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF075E57),
-                      ),
-                    ),
-
-                    const SizedBox(height: 15),
-
-                    const Text(
-                      'اكتشف الوظائف المناسبة لمهاراتك، '
-                          'وتعرف على المهارات التي تحتاج إلى تطويرها.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 17,
-                        height: 1.6,
-                        color: Color(0xFF527078),
-                      ),
-                    ),
-
-                    const SizedBox(height: 25),
-
-
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 30),
-
-              const Align(
-                alignment: Alignment.centerRight,
-                child: Text(
-                  'ماذا تقدم لك فرصة؟',
-                  style: TextStyle(
-                    fontSize: 23,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF164F50),
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 15),
-
-              const FeatureItem(
-                icon: Icons.work_outline_rounded,
-                title: 'Job Matching',
-                description: 'مطابقة مهاراتك مع الوظائف المناسبة',
-              ),
-
-              const SizedBox(height: 12),
-
-              const FeatureItem(
-                icon: Icons.search_rounded,
-                title: 'Skill Gap Analysis',
-                description: 'اكتشف المهارات التي تحتاج إلى تطويرها',
-              ),
-
-              const SizedBox(height: 12),
-
-              const FeatureItem(
-                icon: Icons.trending_up_rounded,
-                title: 'Career Recommendations',
-                description: 'احصل على توصيات لمسارك المهني',
-              ),
-
-              const SizedBox(height: 12),
-
-              SizedBox(
-                width: double.infinity,
-                height: 55,
-                child: ElevatedButton(
-                  onPressed: () {
-                    Navigator.pushNamed(context, '/profile');
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF087F6B),
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'حسابك المهني مكتمل وجاهز للتحليل',
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Color(0xFF527078),
                     ),
                   ),
-                  child: const Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  const SizedBox(height: 15),
+
+                  // زر تعديل البيانات الشخصية
+                  OutlinedButton.icon(
+                    onPressed: () {
+                      Navigator.pushNamed(
+                        context,
+                        '/profile',
+                        arguments: userData, // إرسال البيانات الحالية للتعديل
+                      );
+                    },
+                    icon: const Icon(Icons.edit_note, size: 20),
+                    label: const Text('تعديل البيانات الشخصية'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: const Color(0xFF087F6B),
+                      side: const BorderSide(color: Color(0xFF087F6B)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 25),
+
+            // 2. تحليل ملائمة الوظائف
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(22),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(22),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.05),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Row(
                     children: [
+                      CircleAvatar(
+                        backgroundColor: Color(0xFFE9F8F5),
+                        child: Icon(Icons.psychology_outlined, color: Color(0xFF087F6B)),
+                      ),
+                      SizedBox(width: 12),
                       Text(
-                        'اكتشف فرصك',
+                        'تحليل ملائمة الوظائف',
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
+                          color: Color(0xFF164F50),
                         ),
-                      ),
-                      SizedBox(width: 10),
-                      Icon(
-                        Icons.arrow_back_rounded,
                       ),
                     ],
                   ),
-                ),
+                  const SizedBox(height: 12),
+                  const Text(
+                    'مطابقة مهاراتك ومؤهلاتك مع متطلبات السوق واستخراج الفجوات بدقة.',
+                    style: TextStyle(
+                      fontSize: 14,
+                      height: 1.5,
+                      color: Color(0xFF647C82),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+
+                  // زر ابدأ تحليل التوافق
+                  SizedBox(
+                    width: double.infinity,
+                    height: 50,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        Navigator.pushNamed(
+                          context,
+                          '/targetJob',
+                          arguments: userData, // نمرر بيانات البروفايل لصفحة التحليل
+                        );
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF087F6B),
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      child: const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            'إبدأ تحليل التوافق',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          SizedBox(width: 8),
+                          Icon(Icons.arrow_back_rounded, size: 20),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
-      ),
-    );
-  }
-}
-
-class FeatureItem extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String description;
-
-  const FeatureItem({
-    super.key,
-    required this.icon,
-    required this.title,
-    required this.description,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 12,
-            offset: const Offset(0, 5),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-
-          Container(
-            padding: const EdgeInsets.all(13),
-            decoration: const BoxDecoration(
-              color: Color(0xFFE3F5F0),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              icon,
-              color: Color(0xFF087F6B),
-              size: 28,
-            ),
-          ),
-
-          const SizedBox(width: 15),
-
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  textDirection: TextDirection.ltr,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                    color: Color(0xFF164F50),
-                  ),
-                ),
-
-                const SizedBox(height: 5),
-
-                Text(
-                  description,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: Color(0xFF647C82),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }

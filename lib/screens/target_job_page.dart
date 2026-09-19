@@ -11,6 +11,7 @@ class _TargetJobPageState extends State<TargetJobPage> {
   final TextEditingController jobTitleController = TextEditingController();
   final TextEditingController jobDescriptionController = TextEditingController();
 
+  // خيارات سريعة للمسميات الوظيفية
   final List<String> suggestedJobs = [
     'Flutter Developer',
     'UI/UX Designer',
@@ -30,12 +31,13 @@ class _TargetJobPageState extends State<TargetJobPage> {
 
   @override
   Widget build(BuildContext context) {
+    // استقبال بيانات البروفايل
     final profileData = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
 
     return Scaffold(
       appBar: AppBar(
         title: const Text(
-          'تحديد الوظيفة',
+          'تحديد الوظيفة المستهدفة',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         backgroundColor: const Color(0xFF087F6B),
@@ -47,43 +49,27 @@ class _TargetJobPageState extends State<TargetJobPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                progressStep('1', true),
-                progressLine(true),
-                progressStep('2', true),
-                progressLine(false),
-                progressStep('3', false),
-                progressLine(false),
-                progressStep('4', false),
-              ],
-            ),
-
-            const SizedBox(height: 30),
-
             const Text(
-              'اختر الوظيفة المستهدفة',
+              'إدخال الوظيفة المستهدفة',
               style: TextStyle(
-                fontSize: 26,
+                fontSize: 24,
                 fontWeight: FontWeight.bold,
                 color: Color(0xFF164F50),
               ),
             ),
-
             const SizedBox(height: 8),
-
             const Text(
-              'حدد المسمى الوظيفي الذي تطمح إليه للمقارنة بين مهاراتك ومتطلبات الوظيفة.',
+              'اكتب المسمى الوظيفي المطلوب أو الصق الوصف الوظيفي (Job Description) لبدء المطابقة واستخراج الفجوات.',
               style: TextStyle(
-                fontSize: 15,
+                fontSize: 14,
                 height: 1.5,
                 color: Color(0xFF647C82),
               ),
             ),
-
             const SizedBox(height: 25),
 
-            buildLabel('وظائف مقترحة'),
+            // 1. خيارات سريعة للمسميات الوظيفية
+            buildLabel('وظائف مقترحة لتجربة سريعة'),
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -106,23 +92,23 @@ class _TargetJobPageState extends State<TargetJobPage> {
                     setState(() {
                       selectedSuggestedJob = selected ? job : null;
                       if (selected) {
-                        jobTitleController.text = job;
+                        jobTitleController.text = job; // تعبئة الحقل تلقائياً
                       }
                     });
                   },
                 );
               }).toList(),
             ),
-
             const SizedBox(height: 22),
 
-            buildLabel('المسمى الوظيفي (Target Job Title)'),
+            // 2. إدخال المسمى الوظيفي
+            buildLabel('المسمى الوظيفي (Job Title) *'),
             TextField(
               controller: jobTitleController,
               textDirection: TextDirection.ltr,
               decoration: InputDecoration(
-                hintText: 'e.g. System Engineer',
-                hintTextDirection: TextDirection.ltr,
+                hintText: 'مثال: UI/UX Designer أو Supervisor',
+                hintTextDirection: TextDirection.rtl,
                 filled: true,
                 fillColor: Colors.white,
                 border: OutlineInputBorder(
@@ -135,15 +121,15 @@ class _TargetJobPageState extends State<TargetJobPage> {
                 ),
               ),
             ),
-
             const SizedBox(height: 20),
 
-            buildLabel('الوصف الوظيفي / المتطلبات (اختياري)'),
+            // 3. إدخال الوصف الوظيفي الكامل (اختياري)
+            buildLabel('الوصف الوظيفي (اختياري)'),
             TextField(
               controller: jobDescriptionController,
               maxLines: 4,
               decoration: InputDecoration(
-                hintText: 'انسخ وانقل متطلبات الوظيفة هنا للحصول على تحليل أكثر دقة...',
+                hintText: 'انسخ والصق نص الوصف الوظيفي والمتطلبات هنا للحصول على تحليل أكثر دقة...',
                 filled: true,
                 fillColor: Colors.white,
                 border: OutlineInputBorder(
@@ -153,21 +139,32 @@ class _TargetJobPageState extends State<TargetJobPage> {
                 contentPadding: const EdgeInsets.all(15),
               ),
             ),
-
             const SizedBox(height: 35),
 
+            // 4. زر بدء المطابقة بالذكاء الاصطناعي
             SizedBox(
               width: double.infinity,
               height: 55,
               child: ElevatedButton(
                 onPressed: () {
+                  if (jobTitleController.text.trim().isEmpty) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('يرجى اختيار أو كتابة المسمى الوظيفي'),
+                        backgroundColor: Colors.orange,
+                      ),
+                    );
+                    return;
+                  }
+
+                  // الانتقال
                   Navigator.pushNamed(
                     context,
                     '/jobDetails',
                     arguments: {
                       'profile': profileData,
-                      'targetJob': jobTitleController.text,
-                      'jobDescription': jobDescriptionController.text,
+                      'targetJob': jobTitleController.text.trim(),
+                      'jobDescription': jobDescriptionController.text.trim(),
                     },
                   );
                 },
@@ -182,52 +179,22 @@ class _TargetJobPageState extends State<TargetJobPage> {
                 child: const Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
+                    Icon(Icons.psychology_outlined),
+                    SizedBox(width: 8),
                     Text(
-                      'تحليل التوافق والمهارات',
+                      'بدء المطابقة والتحليل',
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    SizedBox(width: 10),
-                    Icon(Icons.arrow_back_rounded),
                   ],
                 ),
               ),
             ),
-
             const SizedBox(height: 20),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget progressStep(String number, bool active) {
-    return Container(
-      width: 28,
-      height: 28,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: active ? const Color(0xFF087F6B) : const Color(0xFFE5EAEA),
-      ),
-      child: Text(
-        number,
-        style: TextStyle(
-          color: active ? Colors.white : const Color(0xFF647C82),
-          fontSize: 12,
-          fontWeight: FontWeight.bold,
-        ),
-      ),
-    );
-  }
-
-  Widget progressLine(bool active) {
-    return Expanded(
-      child: Container(
-        height: 2,
-        color: active ? const Color(0xFF087F6B) : const Color(0xFFE5EAEA),
       ),
     );
   }
