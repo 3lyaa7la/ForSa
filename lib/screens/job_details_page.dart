@@ -38,8 +38,6 @@ class _JobDetailsPageState extends State<JobDetailsPage> {
     });
 
     final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
-
-    // جلب البيانات المخزنة محلياً من SharedPreferences
     final prefs = await SharedPreferences.getInstance();
 
     final List<String> userSkills = prefs.getStringList('user_skills') ?? [];
@@ -48,7 +46,7 @@ class _JobDetailsPageState extends State<JobDetailsPage> {
     final String userExperience = prefs.getString('experience') ?? 'غير مدخلة';
     final String userEducation = prefs.getString('education') ?? 'غير مدخلة';
 
-    // التحقق مما إذا كانت البيانات فارغة قبل استدعاء الذكاء الاصطناعي
+    // التحقق من تعبئة البيانات الأساسية
     if (userSkills.isEmpty || targetJob.isEmpty) {
       if (mounted) {
         setState(() {
@@ -59,6 +57,20 @@ class _JobDetailsPageState extends State<JobDetailsPage> {
       return;
     }
 
+    // التحقق من وجود تحليل حقيقي سابق محفوظ لهذه الوظيفة
+    final String cacheKey = 'real_analysis_${targetJob}_${userSkills.join('_')}';
+    final String? cachedJson = prefs.getString(cacheKey);
+
+    if (cachedJson != null && cachedJson.isNotEmpty) {
+      try {
+        final parsedData = jsonDecode(cachedJson);
+        _applyParsedData(parsedData);
+        return;
+      } catch (_) {
+        // في حال فشل فك التشفير يُكمل للطلب الجديد
+      }
+    }
+
     final String jobDescText = jobDescription.trim().isEmpty
         ? 'تحليل المتطلبات العامة لوظيفة $targetJob'
         : jobDescription;
@@ -66,7 +78,7 @@ class _JobDetailsPageState extends State<JobDetailsPage> {
     final String userSkillsText = userSkills.join(', ');
 
     try {
-      final url = Uri.parse('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent');
+      final url = Uri.parse('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent');
 
       final promptText = '''
 البيانات الشخصية والمهنية للمستخدم:
@@ -139,36 +151,60 @@ class _JobDetailsPageState extends State<JobDetailsPage> {
 
         final parsedData = jsonDecode(cleanText);
 
+        // 💾 حفظ التحليل الحقيقي الناجح فقط في الكاش
+        await prefs.setString(cacheKey, cleanText);
+
+        _applyParsedData(parsedData);
+      } else if (response.statusCode == 429) {
         if (mounted) {
           setState(() {
-            matchPercentage = (parsedData['matchPercentage'] as num?)?.toInt() ?? 0;
-            matchScore = (matchPercentage / 100).clamp(0.0, 1.0);
-            matchedSkills = List<String>.from(parsedData['matchedSkills'] ?? []);
-            missingSkills = List<String>.from(parsedData['missingSkills'] ?? []);
-            suggestedJobTitles = List<String>.from(parsedData['suggestedJobTitles'] ?? []);
-            recommendations = (parsedData['recommendations'] as List?)
-                ?.map((item) => {
-              'title': item['title'].toString(),
-              'subtitle': item['subtitle'].toString(),
-            })
-                .toList() ??
-                [];
             isLoading = false;
+            errorMessage = 'تجاوزت حد الطلبات المسموح به مؤقتاً (Too Many Requests).\nيرجى الانتظار 15 إلى 20 ثانية ثم الضغط على "إعادة المحاولة".';
+          });
+        }
+      } else if (response.statusCode == 503) {
+        if (mounted) {
+          setState(() {
+            isLoading = false;
+            errorMessage = 'سيرفر Gemini يعاني من ضغط مؤقت (High Demand).\nيرجى الانتظار القليل ثم إعادة المحاولة.';
           });
         }
       } else {
-        throw Exception('خطأ من السيرفر (${response.statusCode}):\n${response.body}');
+        if (mounted) {
+          setState(() {
+            isLoading = false;
+            errorMessage = 'خطأ من السيرفر (${response.statusCode}):\n${response.body}';
+          });
+        }
       }
-    } catch (e, stackTrace) {
-      debugPrint('❌ Gemini Error: $e');
-      debugPrint('❌ StackTrace: $stackTrace');
+    } catch (e) {
       if (mounted) {
         setState(() {
           isLoading = false;
-          errorMessage = 'حدث خطأ أثناء التواصل مع الذكاء الاصطناعي:\n$e';
+          errorMessage = 'فشل الاتصال بالذكاء الاصطناعي:\n$e';
         });
       }
     }
+  }
+
+  void _applyParsedData(Map<String, dynamic> parsedData) {
+    if (!mounted) return;
+    setState(() {
+      matchPercentage = (parsedData['matchPercentage'] as num?)?.toInt() ?? 0;
+      matchScore = (matchPercentage / 100).clamp(0.0, 1.0);
+      matchedSkills = List<String>.from(parsedData['matchedSkills'] ?? []);
+      missingSkills = List<String>.from(parsedData['missingSkills'] ?? []);
+      suggestedJobTitles = List<String>.from(parsedData['suggestedJobTitles'] ?? []);
+      recommendations = (parsedData['recommendations'] as List?)
+          ?.map((item) => {
+        'title': item['title'].toString(),
+        'subtitle': item['subtitle'].toString(),
+      })
+          .toList() ??
+          [];
+      isLoading = false;
+      errorMessage = null;
+    });
   }
 
   @override
@@ -205,34 +241,36 @@ class _JobDetailsPageState extends State<JobDetailsPage> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.error_outline_rounded, color: Colors.redAccent, size: 60),
+              const Icon(Icons.warning_amber_rounded, color: Colors.orange, size: 60),
               const SizedBox(height: 16),
               Container(
-                padding: const EdgeInsets.all(14),
+                padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.red.shade50,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.red.shade200),
+                  color: Colors.orange.shade50,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: Colors.orange.shade200),
                 ),
-                child: SelectableText(
+                child: Text(
                   errorMessage!,
-                  textAlign: TextAlign.start,
+                  textAlign: TextAlign.center,
                   style: const TextStyle(
-                    fontSize: 12,
-                    color: Colors.red,
-                    fontFamily: 'monospace',
-                    height: 1.4,
+                    fontSize: 14,
+                    color: Color(0xFF8C4A00),
+                    height: 1.5,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 24),
               ElevatedButton.icon(
                 onPressed: analyzeSkillsWithGemini,
                 icon: const Icon(Icons.refresh_rounded),
-                label: const Text('إعادة المحاولة'),
+                label: const Text('إعادة المحاولة الآن'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF087F6B),
                   foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
               ),
             ],
@@ -283,7 +321,7 @@ class _JobDetailsPageState extends State<JobDetailsPage> {
             ),
             const SizedBox(height: 25),
 
-            // الوظائف المقترحة البديلة من الـ AI
+            // الوظائف المقترحة البديلة
             if (suggestedJobTitles.isNotEmpty) ...[
               buildSectionTitle('وظائف بديلة تناسب مهاراتك الحالية'),
               const SizedBox(height: 10),
@@ -312,7 +350,7 @@ class _JobDetailsPageState extends State<JobDetailsPage> {
 
             const SizedBox(height: 20),
 
-            // المهارات المطلوب تطويرها
+            // المهارات المطلوبة
             buildSectionTitle('المهارات المفقودة للوظيفة (${missingSkills.length})'),
             const SizedBox(height: 10),
             if (missingSkills.isEmpty)
@@ -322,7 +360,7 @@ class _JobDetailsPageState extends State<JobDetailsPage> {
 
             const SizedBox(height: 25),
 
-            // التوصيات والدورات
+            // التوصيات
             if (recommendations.isNotEmpty) ...[
               buildSectionTitle('توصيات مخصصة لتطوير مهاراتك'),
               const SizedBox(height: 12),
@@ -362,9 +400,22 @@ class _JobDetailsPageState extends State<JobDetailsPage> {
       decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
       child: Row(
         children: [
-          Icon(isMatched ? Icons.check_circle_rounded : Icons.warning_rounded, color: isMatched ? const Color(0xFF087F6B) : Colors.orange, size: 20),
+          Icon(
+            isMatched ? Icons.check_circle_rounded : Icons.warning_rounded,
+            color: isMatched ? const Color(0xFF087F6B) : Colors.orange,
+            size: 20,
+          ),
           const SizedBox(width: 10),
-          Text(title, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: Color(0xFF164F50))),
+          Expanded(
+            child: Text(
+              title,
+              style: const TextStyle(
+                fontWeight: FontWeight.w600,
+                fontSize: 14,
+                color: Color(0xFF164F50),
+              ),
+            ),
+          ),
         ],
       ),
     );
