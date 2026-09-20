@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
+import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class TargetJobPage extends StatefulWidget {
@@ -14,6 +14,7 @@ class _TargetJobPageState extends State<TargetJobPage> {
   final TextEditingController jobTitleController = TextEditingController();
   final TextEditingController jobDescriptionController = TextEditingController();
 
+  // 🔑 استبدلي هذا المفتاح بـ API Key الخاص بكِ من Google AI Studio (يبدأ بـ AIzaSy)
   static const String _apiKey = 'AQ.Ab8RN6JdKduzzFebcPczKInWOi__ye5QMJuPh9nctYubAuwJmg';
 
   List<String> suggestedJobs = [];
@@ -27,6 +28,7 @@ class _TargetJobPageState extends State<TargetJobPage> {
   }
 
   Future<void> _fetchAISuggestedJobs() async {
+    if (!mounted) return;
     setState(() {
       isLoadingSuggestions = true;
     });
@@ -36,40 +38,31 @@ class _TargetJobPageState extends State<TargetJobPage> {
     final String userEducation = prefs.getString('education') ?? 'غير مدخلة';
     final String userExperience = prefs.getString('experience') ?? 'غير مدخلة';
 
-    // إذا لم تتوفر مهارات أو تعليم، لا يتم توليد اقتراحات
-    if (userSkills.isEmpty && userEducation == 'غير مدخلة') {
-      if (mounted) {
-        setState(() {
-          suggestedJobs = [];
-          isLoadingSuggestions = false;
-        });
-      }
-      return;
-    }
-
     try {
-      final url = Uri.parse('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent');
-
+      final dio = Dio();
       final promptText = '''
 بيانات البروفايل المهني للمستخدم:
 - المهارات: ${userSkills.join(', ')}
 - المؤهل الأكاديمي: $userEducation
 - الخبرة العملية: $userExperience
 
-بناءً على هذه البيانات الحقيقية، اقترح من 4 إلى 5 مسميات وظيفية دقيقة تناسب هذا الملف المهني باللغة الإنجليزية (Job Titles).
+بناءً على هذه البيانات، اقترح من 4 إلى 5 مسميات وظيفية دقيقة تناسب هذا الملف المهني باللغة الإنجليزية (Job Titles).
 أخرج النتيجة بصيغة JSON فقط بهذا التنسيق:
 {
   "suggestedJobs": ["Job Title 1", "Job Title 2", "Job Title 3", "Job Title 4"]
 }
 ''';
 
-      final response = await http.post(
-        url,
-        headers: {
-          'Content-Type': 'application/json',
-          'X-goog-api-key': _apiKey,
-        },
-        body: jsonEncode({
+      // 1. طلب REST API باستعمال Dio والموديل المستقر gemini-1.5-flash
+      final response = await dio.post(
+        'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent',
+        options: Options(
+          headers: {
+            'Content-Type': 'application/json',
+            'X-goog-api-key': _apiKey,
+          },
+        ),
+        data: {
           "systemInstruction": {
             "parts": [
               {
@@ -88,34 +81,56 @@ class _TargetJobPageState extends State<TargetJobPage> {
             "responseMimeType": "application/json",
             "temperature": 0.2
           }
-        }),
+        },
       );
 
       if (response.statusCode == 200) {
-        final jsonResponse = jsonDecode(response.body);
-        final String rawText = jsonResponse['candidates'][0]['content']['parts'][0]['text'];
+        final Map<String, dynamic> responseData = response.data is String
+            ? jsonDecode(response.data)
+            : response.data;
+
+        final String rawText = responseData['candidates'][0]['content']['parts'][0]['text'];
 
         String cleanText = rawText
             .replaceAll('```json', '')
             .replaceAll('```', '')
             .trim();
 
-        final parsedData = jsonDecode(cleanText);
+        final parsedJson = jsonDecode(cleanText);
+
+        // 2. تحويل الاستجابة إلى JSON Model
+        final jobModel = JobSuggestionModel.fromJson(parsedJson);
+
+        // 3. التخزين المحلي (Caching) في SharedPreferences
+        await prefs.setStringList('cached_suggested_jobs', jobModel.suggestedJobs);
 
         if (mounted) {
           setState(() {
-            suggestedJobs = List<String>.from(parsedData['suggestedJobs'] ?? []);
+            suggestedJobs = jobModel.suggestedJobs;
             isLoadingSuggestions = false;
           });
         }
-      } else {
-        throw Exception('فشل في جلب المقترحات من الذكاء الاصطناعي');
       }
-    } catch (e) {
-      debugPrint('❌ Error fetching AI suggested jobs: $e');
+    } on DioException catch (e) {
+      // 🚨 طباعة تفاصيل الخطأ بوضوح في الـ Debug Console عند تعثر الاتصال
+      debugPrint('🚨 Dio Error Code: ${e.response?.statusCode}');
+      debugPrint('🚨 Dio Error Data: ${e.response?.data}');
+      debugPrint('🚨 Dio Error Message: ${e.message}');
+
+      // جلب البيانات المخزنة كاش كبديل عند حدوث خطأ في الشبكة أو الـ API
+      final cachedJobs = prefs.getStringList('cached_suggested_jobs');
       if (mounted) {
         setState(() {
-          suggestedJobs = [];
+          suggestedJobs = cachedJobs ?? [];
+          isLoadingSuggestions = false;
+        });
+      }
+    } catch (e) {
+      debugPrint('❌ General Error: $e');
+      final cachedJobs = prefs.getStringList('cached_suggested_jobs');
+      if (mounted) {
+        setState(() {
+          suggestedJobs = cachedJobs ?? [];
           isLoadingSuggestions = false;
         });
       }
@@ -167,6 +182,7 @@ class _TargetJobPageState extends State<TargetJobPage> {
             ),
             const SizedBox(height: 25),
 
+            // سكشن المقترحات الذكية
             if (isLoadingSuggestions) ...[
               Row(
                 children: [
@@ -225,7 +241,7 @@ class _TargetJobPageState extends State<TargetJobPage> {
                       setState(() {
                         selectedSuggestedJob = selected ? job : null;
                         if (selected) {
-                          jobTitleController.text = job; // تعبئة الحقل تلقائياً
+                          jobTitleController.text = job;
                         }
                       });
                     },
@@ -288,7 +304,6 @@ class _TargetJobPageState extends State<TargetJobPage> {
                     return;
                   }
 
-                  // الانتقال
                   Navigator.pushNamed(
                     context,
                     '/jobDetails',
@@ -342,5 +357,24 @@ class _TargetJobPageState extends State<TargetJobPage> {
         ),
       ),
     );
+  }
+}
+
+// 4. نموذج الـ JSON Model في نهاية الملف نفسه
+class JobSuggestionModel {
+  final List<String> suggestedJobs;
+
+  JobSuggestionModel({required this.suggestedJobs});
+
+  factory JobSuggestionModel.fromJson(Map<String, dynamic> json) {
+    return JobSuggestionModel(
+      suggestedJobs: List<String>.from(json['suggestedJobs'] ?? []),
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'suggestedJobs': suggestedJobs,
+    };
   }
 }
