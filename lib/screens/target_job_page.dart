@@ -14,7 +14,6 @@ class _TargetJobPageState extends State<TargetJobPage> {
   final TextEditingController jobTitleController = TextEditingController();
   final TextEditingController jobDescriptionController = TextEditingController();
 
-  // 🔑 استبدلي هذا المفتاح بـ API Key الخاص بكِ من Google AI Studio (يبدأ بـ AIzaSy)
   static const String _apiKey = 'AQ.Ab8RN6JdKduzzFebcPczKInWOi__ye5QMJuPh9nctYubAuwJmg';
 
   List<String> suggestedJobs = [];
@@ -53,7 +52,7 @@ class _TargetJobPageState extends State<TargetJobPage> {
 }
 ''';
 
-      // 1. طلب REST API باستعمال Dio والموديل المستقر gemini-1.5-flash
+      // 1. طلب REST API باستعمال Dio
       final response = await dio.post(
         'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent',
         options: Options(
