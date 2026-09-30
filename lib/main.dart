@@ -1,37 +1,59 @@
-void main() {
-  List<Job> jobs = [
-    Job(
-      'Junior Business Analyst',
-      'ABC Company',
-      'Jeddah',
-      true,
-    ),
-    Job(
-      'Flutter Developer',
-      'Tech Company',
-      'Riyadh',
-      true,
-    ),
-    Job(
-      'Systems Analyst',
-      'Digital Company',
-      'Jeddah',
-      false,
-    ),
-  ];
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-  for (Job job in jobs) {
-    job.showInfo();
-  }
+import 'screens/onboarding_page.dart';
+import 'screens/profile_page.dart';
+import 'screens/home_page.dart';
+import 'screens/target_job_page.dart';
+import 'screens/job_details_page.dart';
+
+void main() async {
+  // تهيئة Flutter قبل استدعاء SharedPreferences
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // فحص حالة التسجيل محلياً
+  final prefs = await SharedPreferences.getInstance();
+  final bool isProfileCompleted = prefs.getBool('isProfileCompleted') ?? false;
+
+  runApp(ForSaApp(isProfileCompleted: isProfileCompleted));
 }
-class Job {
-  String title;
-  String company;
-  String location;
-  bool isAvailable;
 
-  Job(this.title, this.company, this.location, this.isAvailable);
-  void showInfo() {
-    print('$title - $company - $location');
+class ForSaApp extends StatelessWidget {
+  final bool isProfileCompleted;
+
+  const ForSaApp({super.key, required this.isProfileCompleted});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'ForSa - فرصة',
+      debugShowCheckedModeBanner: false,
+      builder: (context, child) {
+        return Directionality(
+          textDirection: TextDirection.rtl,
+          child: child!,
+        );
+      },
+      theme: ThemeData(
+        scaffoldBackgroundColor: const Color(0xFFF7FAF9),
+        primaryColor: const Color(0xFF087F6B),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF087F6B),
+          primary: const Color(0xFF087F6B),
+        ),
+        useMaterial3: true,
+      ),
+
+      // التوجيه الذكي المباشر بدون شاشة وسيطة
+      initialRoute: isProfileCompleted ? '/home' : '/onboarding',
+
+      routes: {
+        '/onboarding': (context) => const OnboardingPage(),
+        '/profile': (context) => const ProfilePage(),
+        '/home': (context) => const HomePage(),
+        '/targetJob': (context) => const TargetJobPage(),
+        '/jobDetails': (context) => const JobDetailsPage(),
+      },
+    );
   }
 }
