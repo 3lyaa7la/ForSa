@@ -3,6 +3,9 @@
 *.log
 *.pyc
 *.swp
+.env
+.env.local
+.env.*.local
 .DS_Store
 .atom/
 .build/

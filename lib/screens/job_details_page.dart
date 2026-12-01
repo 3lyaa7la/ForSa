@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 class JobDetailsPage extends StatefulWidget {
   const JobDetailsPage({super.key});
@@ -11,7 +12,8 @@ class JobDetailsPage extends StatefulWidget {
 }
 
 class _JobDetailsPageState extends State<JobDetailsPage> {
-  static const String _apiKey = 'AQ.Ab8RN6JdKduzzFebcPczKInWOi__ye5QMJuPh9nctYubAuwJmg';
+  static final String _apiKey =
+      dotenv.env['GEMINI_API_KEY'] ?? '';
 
   bool isLoading = true;
   String? errorMessage;
