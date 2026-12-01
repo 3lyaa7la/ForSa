@@ -1,96 +1,173 @@
-# 🚀 تطبيق فرصة (ForSa) - المساعد المهني الذكي
+# 🚀 ForSa | فرصة
+### AI-Powered Career Guidance & Skill Gap Analysis
 
-**فرصة (ForSa)** هو تطبيق جوال متكامل يهدف إلى التوجيه والتحليل المهني باستخدام الذكاء الاصطناعي. يقوم التطبيق بتحليل مدى توافق المؤهلات والمهارات الحالية للمستخدم مع متطلبات الوظائف المستهدفة، واستخراج الفجوات المهارية، وتقديم توصيات مخصصة لدورات تدريبية لتطوير المسار المهني.
+**ForSa** is a mobile application designed to help job seekers understand their career readiness, discover suitable job roles, and identify the skills they need to develop.
 
----
-
-## 📌 فكرة المشروع
-في ظل التنافسية العالية في سوق العمل، يواجه العديد من الباحثين عن عمل صعوبة في معرفة مدى ملاءمة مهاراتهم للوظائف المعلنة، أو تحديد المهارات المفقودة التي ينبغي الاستثمار فيها. يقدم تطبيق **فرصة** حلاً ذكياً عبر الربط مع نماذج الذكاء الاصطناعي (Gemini AI) للقيام بدور مستشار مهني ونظام ATS دقيق، يقيم السيرة الذاتية والمهارات فورياً ويقدم خطة تطويرية واضحة.
+By integrating Google's Gemini AI, ForSa analyzes users' qualifications and skills against job requirements, identifies skill gaps, and provides personalized career development recommendations.
 
 ---
 
-## 🎯 المشكلة التي يحلها التطبيق
-1. **صعوبة التقييم الذاتي:** عدم معرفة الباحث عن عمل بنسبة توافقه الحقيقية مع الوصف الوظيفي.
-2. **عشوائية التعلم:** التشتت بين منصات الدورات دون معرفة المهارات المحددة المطلوبة لسد الفجوة المهنية.
-3. **غياب المسميات الوظيفية البديلة:** صعوبة اكتشاف الوظائف المناسبة للمؤهلات والمهارات الحالية.
+## 📌 Project Overview
+
+Finding the right career path can be challenging, especially for fresh graduates and job seekers who are unsure whether their current skills meet industry requirements.
+
+ForSa addresses this challenge by acting as an AI-powered career assistant that helps users:
+
+- Evaluate their compatibility with target job roles.
+- Discover suitable career opportunities.
+- Identify matching and missing skills.
+- Receive personalized learning and course recommendations.
 
 ---
 
-## 👥 الفئة المستهدفة
-* **الخريجون الجدد:** الراغبون في استكشاف المسارات الوظيفية المناسبة لتخصصاتهم أكاديمياً.
-* **الباحثون عن عمل:** الراغبون في رفع نسبة قبولهم في أنظمة الـ ATS وتكييف مهاراتهم.
-* **المتحولون مهنياً (Career Switchers):** الراغبون في تحديد الفجوات المهارية للتمكن من الانتقال لمجال جديد.
+## 🎯 Problem Statement
+
+ForSa aims to address three common challenges:
+
+1. **Lack of Self-Assessment:** Job seekers often struggle to evaluate how well their qualifications match job requirements.
+2. **Unstructured Learning:** Users may spend time learning skills without knowing which ones are actually needed.
+3. **Limited Career Awareness:** Discovering alternative job titles and suitable career paths can be difficult.
 
 ---
 
-## ✨ أهم المميزات (Features)
-* 👤 **إدارة الملف الشخصي:** حفظ البيانات الأكاديمية، الخبرات العملية، والمهارات التقنية والناعمة.
-* 🤖 **مقترحات وظيفية ذكية (AI Job Suggestions):** اقتراح مسميات وظيفية دقيقة تناسب مهارات المستخدم تلقائياً باستخدام نموذج الذكاء الاصطناعي.
-* 📊 **مؤشر التوافق المهني (ATS Match Score):** حساب نسبة مئوية تفاعلية تعكس التوافق الحقيقي بين البروفايل ومتطلبات الوظيفة.
-* 🎯 **استخراج المهارات المتطابقة والمفقودة:** تصنيف المهارات بصرياً لمعرفة نقاط القوة والفجوات.
-* 📚 **توصيات دورات تدريبية مخصصة:** اقتراح دورات تدريبية عمليّة لسد المهارات المفقودة مع تحديد المنصات المناسبة.
-* ⚡ **التخزين المحلي والتخزين المؤقت (Caching):** حفظ التحليلات والمقترحات محلياً لتوفير الاستجابة السريعة وتقليل استهلاك الشبكة.
-* 🌐 **دعم كامل للغة العربية واتجاه (RTL):** واجهات responsive مصممة خصيصاً لتجربة عربية سلسة.
+## 👥 Target Audience
+
+- **Fresh Graduates:** Looking for suitable career opportunities based on their academic background.
+- **Job Seekers:** Wanting to improve their professional profiles and identify skill gaps.
+- **Career Switchers:** Planning to transition into new career fields.
 
 ---
 
-## 🛠️ التقنيات المستخدمة (Tech Stack)
+## ✨ Key Features
 
-* **لغة البرمجة وإطار العمل:** Flutter (Dart)
-* **إدارة الحالة (State Management):** BLoC / Cubit
-* **الربط مع الشبكة (Networking & API):** Dio & Http Package
-* **نموذج الذكاء الاصطناعي:** Google Gemini REST API (`gemini-3.6-flash`)
-* **التخزين المحلي (Local Storage & Caching):** SharedPreferences
-* **الخدمات السحابية (Backend):** Firebase (Authentication & Firestore)
-* **تصميم الواجهات:** Material 3, Custom Arabic RTL Layouts, JSON Models
-
----
-
-## 🚀 طريقة تشغيل المشروع
-
-### المتطلبات الأساسية
-* مثبت لديك [Flutter SDK](https://docs.flutter.dev/get-started/install) (الإصدار 3.x أو أحدث).
-* محرر أجهزة [Android Studio] أو [VS Code].
-
-### خطوات التشغيل
-1. قم بعمل Clone للمشروع:
-   ```bash
-   git clone https://github.com/your-username/forsa-app.git
-   ```
-2. انتقل إلى مجلد المشروع:
-   ```bash
-   cd forsa-app
-   ```
-3. قم بتثبيت المكتبات (Dependencies):
-   ```bash
-   flutter pub get
-   ```
-4. قم بتشغيل التطبيق:
-   ```bash
-   flutter run
-   ```
+- 👤 **Personal Profile:** Manage academic background, work experience, and technical and soft skills.
+- 🤖 **AI Job Suggestions:** Discover suitable job titles based on the user's qualifications and skills.
+- 📊 **ATS Match Score:** Evaluate compatibility between the user's profile and job requirements.
+- 🎯 **Skill Gap Analysis:** Identify matching skills and missing qualifications.
+- 📚 **Course Recommendations:** Receive personalized learning suggestions to improve professional readiness.
+- ⚡ **Local Caching:** Store previous results locally for faster access and reduced API requests.
+- 🌐 **Arabic & RTL Support:** Designed to provide a smooth Arabic user experience.
 
 ---
 
-## 🧩 أهم التحديات وكيف تم حلها
+## 🛠️ Tech Stack
 
-### 1. طفح العناصر في الواجهة عند عرض النصوص الطويلة (RenderFlex Overflow)
-* **التحدي:** ظهور خطوط أخطاء التنسيق (الصفراء والأسود) عند عرض مهارات أو مسميات وظيفية طويلة داخل عناصر الـ `Row` في واجهة التحليل.
-* **الحل:** إعادة هيكلة العناصر واستخدام `Expanded` مع ضبط اتجاه النصوص للغة العربية (RTL) لتتلاءم النصوص تلقائياً مع مختلف أحجام الشاشات.
-
-### 2. تجاوز حدود استدعاءات الـ API لـ Gemini والتأخير في الاستجابة
-* **التحدي:** استدعاء الـ API عند كل فتح للواجهة يسبب بطئاً في تجربة المستخدم وظهور خطأ تجاوز الحدود `429 Too Many Requests`.
-* **الحل:** بناء طبقة تخزين مؤقت (Caching Layer) باستعمال `SharedPreferences` تحفظ النتائج محلياً بعد أول استجابة ناجحة وتسترجعها مباشرة فور فتح الواجهة مرة أخرى.
-
-### 3. معالجة وتدقيق مخرجات الـ JSON من نموذج الذكاء الاصطناعي
-* **التحدي:** استلام نصوص عشوائية أحياناً تتضمن تنسيقات Markdown وتسبب خطأ أثناء عملية الـ `jsonDecode`.
-* **الحل:** تحديد `responseMimeType: "application/json"` داخل `generationConfig` لـ Gemini، وإضافة دالة تنظيف للنص المفحوص وتطبيق نظام Data Models متماسك (`JobSuggestionModel`) لمعالجة البيانات بأمان.
+| Category | Technologies |
+|---|---|
+| Framework | Flutter |
+| Programming Language | Dart |
+| AI Integration | Google Gemini REST API |
+| Networking | Dio, HTTP |
+| Local Storage | SharedPreferences |
+| UI | Material 3 |
+| Data Handling | JSON Models |
 
 ---
 
-## 🤖 أدوات الذكاء الاصطناعي المستخدمة
+## 🚀 Getting Started
 
-1. **Google Gemini REST API (`gemini-3.6-flash`):**
-    * **مجال الاستخدام:** تم دمجه كجزء محوري وفعلي داخل كود التطبيق المصدري عبر طلبات Dio، لتوليد المسميات الوظيفية المقترحة، تحليل نسبة المتطلبات والـ ATS، واستخراج الدورات التدريبية الموصى بها باللغة العربية.
-2. **ChatGPT / Gemini Advanced:**
-    * **مجال الاستخدام:** أداة مساعدة ومستشار برمجي أثناء التطوير؛ تم استخدامها في المساعدة على حل أخطاء تخطيط واجهات Flutter (Layout Debugging)، صياغة واستكمال أوامر الـ Prompts الهيكلية، وتنظيم كلاسات الـ Models وحالات الـ BLoC.
+Follow these steps to run the project locally.
+
+### Prerequisites
+
+Make sure you have installed:
+
+- [Flutter SDK](https://docs.flutter.dev/get-started/install) (3.x or later)
+- [Dart SDK](https://dart.dev/get-dart) (included with Flutter)
+- [Android Studio](https://developer.android.com/studio) or Visual Studio Code
+- An Android emulator or physical device
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/3lyaa7la/ForSa.git
+```
+
+### 2. Navigate to the Project Directory
+
+```bash
+cd ForSa
+```
+
+### 3. Install Dependencies
+
+```bash
+flutter pub get
+```
+
+### 4. Configure the Environment Variables
+
+The application requires a Gemini API key to access AI-powered features.
+
+Create a file named `.env` in the root directory of the project:
+
+```env
+GEMINI_API_KEY=your_api_key_here
+```
+
+Replace `your_api_key_here` with your own Gemini API key.
+
+**Important:**
+- Never commit your `.env` file to GitHub.
+- The `.env` file is excluded through `.gitignore`.
+- Do not share your API key publicly.
+
+### 5. Run the Application
+
+```bash
+flutter run
+```
+
+---
+
+## 🧩 Challenges & Solutions
+
+### 1. UI Overflow with Long Text
+
+**Challenge:** Long skill names and job titles caused `RenderFlex Overflow` errors in the interface.
+
+**Solution:** Improved the layout structure using `Expanded` and adjusted text direction to support Arabic RTL layouts and different screen sizes.
+
+### 2. Gemini API Rate Limits and Response Delays
+
+**Challenge:** Repeated API requests caused slower response times and occasional `429 Too Many Requests` errors.
+
+**Solution:** Implemented local caching using `SharedPreferences` to store successful responses and retrieve them when needed, reducing unnecessary API requests.
+
+### 3. Handling AI-Generated JSON Responses
+
+**Challenge:** AI responses sometimes included Markdown formatting, causing errors during JSON decoding.
+
+**Solution:** Configured JSON response formatting through Gemini's generation settings and implemented response-cleaning logic and structured data models to improve data handling.
+
+---
+
+## 🤖 AI Tools
+
+### Google Gemini API
+Integrated into the application to support:
+- AI-based job title suggestions.
+- Job requirement and skill matching.
+- Skill gap identification.
+- Personalized course recommendations.
+
+### ChatGPT & Gemini Advanced
+Used as development assistance tools for:
+- Flutter UI debugging.
+- Prompt structuring and refinement.
+- Organizing data models.
+- Supporting development and troubleshooting.
+
+---
+
+## 🔐 Security Note
+
+The Gemini API key is not included in this public repository.
+
+However, API keys embedded in a Flutter client application can potentially be extracted from the compiled application. For production deployment, a secure backend should handle API requests and protect sensitive credentials.
+
+---
+
+## 📄 License
+
+This project is available for educational and portfolio purposes.
