@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 class TargetJobPage extends StatefulWidget {
   const TargetJobPage({super.key});
@@ -14,7 +15,8 @@ class _TargetJobPageState extends State<TargetJobPage> {
   final TextEditingController jobTitleController = TextEditingController();
   final TextEditingController jobDescriptionController = TextEditingController();
 
-  static const String _apiKey = 'AQ.Ab8RN6JdKduzzFebcPczKInWOi__ye5QMJuPh9nctYubAuwJmg';
+  static final String _apiKey =
+      dotenv.env['GEMINI_API_KEY'] ?? '';
 
   List<String> suggestedJobs = [];
   String? selectedSuggestedJob;

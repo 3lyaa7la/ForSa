@@ -104,7 +104,6 @@ class _JobDetailsPageState extends State<JobDetailsPage> {
   ]
 }
 ''';
-
       final response = await http.post(
         url,
         headers: {
@@ -140,7 +139,7 @@ class _JobDetailsPageState extends State<JobDetailsPage> {
             "temperature": 0.2
           }
         }),
-      );
+      ).timeout(const Duration(seconds: 45));
 
       if (response.statusCode == 200) {
         final jsonResponse = jsonDecode(response.body);
